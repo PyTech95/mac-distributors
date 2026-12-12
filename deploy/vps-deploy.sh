@@ -129,7 +129,12 @@ cat > "$APP_DIR/ssl-watch.sh" <<EOF
 # in public DNS, then makes Caddy fetch the SSL certificates straight away instead of
 # waiting for its next scheduled retry. Log: ${APP_DIR}/ssl-watch.log
 log() { echo "\$(date '+%F %T') \$*"; }
-points() { curl -fsS --max-time 10 "https://dns.google/resolve?name=\$1&type=A" 2>/dev/null | grep -q '"${SERVER_IP}"'; }
+points() {
+  for u in "https://cloudflare-dns.com/dns-query?name=\$1&type=A" "https://dns.google/resolve?name=\$1&type=A"; do
+    curl -fsS --max-time 10 -H 'accept: application/dns-json' "\$u" 2>/dev/null | grep -q '"${SERVER_IP}"' && return 0
+  done
+  return 1
+}
 https_ok() { [ "\$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 --resolve ${WWW}:443:127.0.0.1 https://${WWW}/)" = "200" ]; }
 reload() { docker exec ${EDGE} caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile --force >/dev/null 2>&1 && log "Caddy reloaded to retry SSL"; }
 log "watching DNS for ${DOMAIN}"
