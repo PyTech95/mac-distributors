@@ -227,7 +227,7 @@ h2{font:800 clamp(2.3rem,3.6vw + 1rem,4.3rem)/.98 var(--display);text-wrap:balan
 .about-art .shot-b img{aspect-ratio:1/1.05;object-fit:cover;object-position:28% 50%}
 .about-art .drop-badge{position:absolute;right:-2%;top:-7%;width:clamp(84px,10vw,128px);aspect-ratio:1;border-radius:50%;background:var(--aqua);display:grid;place-items:center;box-shadow:0 16px 30px -12px rgba(18,118,107,.8);animation:bob 5s ease-in-out infinite}
 .about-art .drop-badge svg{width:46%;fill:#fff}
-.about-art.save-art{padding:0;filter:none;display:flex;justify-content:center}
+.about-art.save-art{padding:0;filter:none;display:flex;flex-direction:column;align-items:center}
 .save{position:relative;width:min(100%,430px);margin:0 auto}
 .save .scene{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 26px 30px rgba(17,32,59,.24))}
 .save .wave{animation:wave 7s linear infinite}
@@ -255,7 +255,17 @@ h2{font:800 clamp(2.3rem,3.6vw + 1rem,4.3rem)/.98 var(--display);text-wrap:balan
 .save .leak i::before{content:"";position:absolute;left:0;top:0;width:10px;height:10px;border-radius:0 50% 50% 50%;transform:rotate(45deg);background:#4fb6e3;animation:drip 1s ease-in infinite}
 @keyframes drip{0%{transform:translateY(-6px) rotate(45deg);opacity:0}25%{opacity:1}100%{transform:translateY(10px) rotate(45deg);opacity:0}}
 .save figcaption{margin:1.1rem auto 0;max-width:24ch;text-align:center;font:800 clamp(1.25rem,1.1vw + .9rem,1.6rem)/1.1 var(--display);color:var(--deep);text-wrap:balance}
-@media (prefers-reduced-motion:reduce){.save *,.save *::before,.save .zero,.save .leak{animation:none!important;transition:none!important}}
+.pledge{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.7rem 1.1rem;margin-top:1.2rem}
+.pledge-btn{position:relative;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pledge-btn svg{width:1.15rem;height:1.15rem;fill:currentColor}
+.pledge-btn.pop{animation:pledgepop .32s var(--ease)}
+@keyframes pledgepop{40%{transform:scale(.93)}}
+.pledge-plus{position:absolute;left:50%;top:-.2rem;font:800 1.15rem/1 var(--display);color:var(--aqua-ink);pointer-events:none;animation:pledgeplus .9s ease-out forwards}
+@keyframes pledgeplus{0%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-48px);opacity:0}}
+.pledge-count{display:flex;align-items:baseline;gap:.35rem;font-size:.95rem;color:var(--muted)}
+.pledge-count[hidden]{display:none}
+.pledge-count b{font:800 1.7rem/1 var(--display);color:var(--deep);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.save *,.save *::before,.save .zero,.save .leak,.pledge-btn,.pledge-plus{animation:none!important;transition:none!important}}
 @media (max-width:860px){.save{width:min(84%,380px)}.save .zero{left:-6%}.save .leak{right:-8%}}
 @keyframes bob{50%{transform:translateY(-12px)}}
 @media (max-width:860px){.about-grid{grid-template-columns:1fr}.about-art{order:-1}}
@@ -273,8 +283,8 @@ h2{font:800 clamp(2.3rem,3.6vw + 1rem,4.3rem)/.98 var(--display);text-wrap:balan
       <ul class="who" data-r style="--d:.26s"><li>Distributors</li><li>Wholesalers</li><li>Contractors</li><li>Hardware retailers</li></ul>
     </div>
     <div class="about-art save-art">
-      <figure class="save" data-r="pop" role="img" aria-label="A water drop holding a green hill with a parent and child beside a young plant: water saved today for the next generation">
-        <svg class="scene" viewBox="0 0 400 540" aria-hidden="true">
+      <figure class="save" data-r="pop">
+        <svg class="scene" viewBox="0 0 400 540" role="img" aria-label="A water drop holding a green hill with a parent and child beside a young plant: water saved today for the next generation">
           <defs>
             <clipPath id="dropClip"><path d="M200 14C246 98 368 222 368 350a168 168 0 0 1-336 0C32 222 154 98 200 14z"/></clipPath>
             <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4fbfd"/><stop offset="1" stop-color="#c9ecf5"/></linearGradient>
@@ -316,6 +326,10 @@ h2{font:800 clamp(2.3rem,3.6vw + 1rem,4.3rem)/.98 var(--display);text-wrap:balan
         <div class="leak"><p class="leak-n"><i aria-hidden="true"></i><b data-drips>0</b> drips</p><p>lost by a leaky tap since you opened this page. Over 11,000 litres a year.</p></div>
         <figcaption>Every drop saved today is water for the next generation.</figcaption>
       </figure>
+      <div class="pledge">
+        <button type="button" class="btn btn-aqua pledge-btn" data-pledge><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9 7 6 10.4 6 14a6 6 0 0 0 12 0c0-3.6-3-7-6-11.5z"/></svg>We save water</button>
+        <p class="pledge-count" aria-live="polite" hidden><b data-pledge-n>0</b> <span data-pledge-label>supporters</span></p>
+      </div>
     </div>
   </div>
 </section>
@@ -799,6 +813,26 @@ $$('h2[data-r]').forEach(split);
 watch(doc);
 window.__revealAll=function(){$$('[data-r]').forEach(function(el){el.classList.add('in')})};
 (function(){var n=document.querySelector('[data-drips]');if(!n)return;var vis=!('IntersectionObserver' in window);if(!vis)new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(n);function t(){n.textContent=Math.floor((window.performance&&performance.now?performance.now():0)/1000).toLocaleString('en')}t();setInterval(function(){if(vis)t()},1000)})();
+(function(){
+  var btn=document.querySelector('[data-pledge]');if(!btn)return;
+  var line=document.querySelector('.pledge-count'),out=line.querySelector('[data-pledge-n]'),lbl=line.querySelector('[data-pledge-label]');
+  var API='/api/save-water',count=null,pending=0,timer=0,busy=false,fails=0,seen=true,quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(){var n=(count||0)+pending;if(count===null&&!pending){line.hidden=true;return}line.hidden=false;
+    if(count===null){out.textContent='';lbl.textContent='Thank you for your support';return}
+    out.textContent=n.toLocaleString('en');lbl.textContent=n===1?'supporter':'supporters'}
+  function json(r){if(!r.ok)throw r;return r.json()}
+  function load(){fetch(API,{cache:'no-store'}).then(json).then(function(d){if(typeof d.count==='number'){count=d.count;show()}}).catch(function(){})}
+  function later(ms){if(!timer)timer=setTimeout(send,ms)}
+  function send(keep){timer=0;if(busy||!pending)return;var add=Math.min(pending,25);pending-=add;busy=true;
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({add:add}),keepalive:!!keep}).then(json).then(function(d){fails=0;if(typeof d.count==='number')count=d.count;busy=false;show();if(pending)later(250)})
+    .catch(function(){busy=false;pending+=add;fails++;if(fails<6)later(2000*fails)})}
+  btn.addEventListener('click',function(){pending++;show();later(500);if(quiet)return;
+    btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop');
+    var p=document.createElement('span');p.className='pledge-plus';p.setAttribute('aria-hidden','true');p.textContent='+1';btn.appendChild(p);setTimeout(function(){p.remove()},900)});
+  addEventListener('pagehide',function(){if(pending){clearTimeout(timer);send(true)}});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;if(seen)load()},{rootMargin:'300px 0px'}).observe(btn);else load();
+  setInterval(function(){if(seen&&!document.hidden&&!pending&&!busy)load()},15000);
+})();
 
 /* ---------- header: menu, progress, active link ---------- */
 var nav=$('#site-nav'),menuBtn=$('.menu-btn'),bar=$('.progress i');
@@ -823,12 +857,12 @@ function waterTap(o){
   if(!cv||!tap)return;
   var ctx=cv.getContext('2d'),pillText=pill&&$('span',pill);
   var W=0,H=0,dpr=1,on=true,tOn=performance.now()/1000+(reduce?0:(o.delay||0)),tOff=0,last=0,vis=true,raf=0;
-  var G=o.g||2300,VY=o.vy||230,VX=o.vx==null?-9:o.vx,drops=[],rings=[],lastRing=0,motes=[];
+  var G=o.g||2300,VY=o.vy||230,VX=o.vx==null?-9:o.vx,TP=o.taper==null?.52:o.taper,drops=[],rings=[],lastRing=0,motes=[];
   if(o.motes)for(var m=0;m<14;m++)motes.push({x:Math.random(),y:Math.random(),r:3+Math.random()*13,s:.012+Math.random()*.03,p:Math.random()*6.283});
   function size(){W=root.offsetWidth;H=root.offsetHeight;dpr=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   function geom(){var hr=root.getBoundingClientRect(),tr=tap.getBoundingClientRect(),k=hr.width?W/hr.width:1;return{x:(tr.left-hr.left+tr.width*o.sp[0])*k,y:(tr.top-hr.top+tr.height*o.sp[1])*k,w:Math.max(5,tr.width*o.sp[2]*k),sy:o.surf(H,hr,tr)}}
   function ring(x,y,r){rings.push({x:x,y:y,r:r,a:.8})}
-  function splash(x,y,n,p){for(var i=0;i<n;i++)drops.push({x:x+(Math.random()-.5)*p,y:y,vx:(Math.random()-.5)*230,vy:-(80+Math.random()*250),r:1+Math.random()*2.3})}
+  function splash(x,y,n,p,f){f=f||1;for(var i=0;i<n;i++)drops.push({x:x+(Math.random()-.5)*p,y:y,vx:(Math.random()-.5)*190*f,vy:-(70+Math.random()*220)*f,r:(1+Math.random()*2.1)*Math.max(.7,f)})}
   function frame(ms){
     raf=0;var now=ms/1000,dt=Math.min(.05,now-last||.016);last=now;var g=geom();
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
@@ -841,7 +875,7 @@ function waterTap(o){
     if(b>a){
       var N=30,Lp=[],Rp=[],Cp=[],i,t,x,y,v,w;
       for(i=0;i<=N;i++){t=a+(b-a)*i/N;x=g.x+VX*t;y=g.y+VY*t+.5*G*t*t;v=VY+G*t;
-        w=g.w*(.52+.48*Math.sqrt(VY/v))*(1+.055*Math.sin(t*46-now*11));
+        w=g.w*(TP+(1-TP)*Math.sqrt(VY/v))*(1+.055*Math.sin(t*46-now*11));
         if(i===0&&a>0)w*=.35;if(i===N&&b<T)w*=.6;
         Lp.push([x-w/2,y]);Rp.push([x+w/2,y]);Cp.push([x,y,w])}
       var gr=ctx.createLinearGradient(0,g.y,0,g.sy);gr.addColorStop(0,'rgba(240,252,253,.97)');gr.addColorStop(1,'rgba(158,229,232,.86)');
@@ -851,7 +885,7 @@ function waterTap(o){
       ctx.save();ctx.lineCap='round';ctx.setLineDash([16,26]);ctx.lineDashOffset=-now*560;
       [[-.24,'rgba(255,255,255,.9)',1.5],[.2,'rgba(120,205,214,.8)',1.3]].forEach(function(s){ctx.beginPath();for(i=0;i<=N;i++){var px=Cp[i][0]+Cp[i][2]*s[0],py=Cp[i][1];i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.strokeStyle=s[1];ctx.lineWidth=s[2];ctx.stroke()});
       ctx.restore();
-      if(b>=T&&!reduce){var ix=Cp[N][0];splash(ix,g.sy,2,g.w*.5);if(now-lastRing>.24){ring(ix,g.sy,g.w*.5);lastRing=now}
+      if(b>=T&&!reduce){var ix=Cp[N][0];splash(ix,g.sy,2,g.w*.5,Math.min(1,Math.max(.4,g.w/50)));if(now-lastRing>.24){ring(ix,g.sy,g.w*.5);lastRing=now}
         ctx.fillStyle='rgba(255,255,255,.9)';for(i=0;i<6;i++){ctx.beginPath();ctx.arc(ix+(Math.random()-.5)*g.w*1.5,g.sy+(Math.random()-.4)*5,1.5+Math.random()*3.2,0,6.283);ctx.fill()}}
       else if(b>=T){ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1.6;[1,2.2].forEach(function(k){ctx.beginPath();ctx.ellipse(Cp[N][0],g.sy,g.w*k,g.w*k*.24,0,0,6.283);ctx.stroke()})}
     }
@@ -880,7 +914,7 @@ function waterTap(o){
 })();
 (function(){
   var bp=$('.blueprint');if(!bp)return;
-  waterTap({root:bp,tap:$('img',bp),sp:[.074,.975,.062],vx:-6,vy:120,g:1500,surf:function(H){return H*.93}});
+  waterTap({root:bp,tap:$('img',bp),sp:[.079,.972,.13],vx:-6,vy:140,g:1500,taper:.9,surf:function(H){return H*.93}});
 })();
 
 /* ---------- brand card tilt ---------- */
@@ -964,7 +998,7 @@ function renderLoc(a){
     '<p class="loc-also">We also supply</p><ul class="tags">'+LOC_SECTORS.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></div></section>'+
   '<section class="loc-sec"><div class="wrap">'+hx('Jopex water taps in '+n+': common questions')+'<div class="loc-faq">'+LOC_FAQ.map(function(f,i){return '<details'+(i===0?' open':'')+'><summary>'+tok(f[0])+'</summary><p>'+tok(f[1])+'</p></details>'}).join('')+'</div></div></section>'+
   '<section class="loc-sec tint"><div class="wrap">'+hx('More market areas near '+n)+'<ul class="chips">'+near.map(chip).join('')+'<li><a href="/#market-areas">All market areas</a></li></ul></div></section>';
-  var lhero=$('.loc-hero',loc),lw=$('.waves',lhero);waterTap({root:lhero,tap:$('.loc-tap',lhero),sp:[.133,.79,.07],vx:-7,surf:function(H){return H-lw.offsetHeight*.8}});
+  var lhero=$('.loc-hero',loc),lw=$('.waves',lhero);waterTap({root:lhero,tap:$('.loc-tap',lhero),sp:[.06,.745,.12],vx:-130,vy:250,g:600,taper:.85,surf:function(H){return H-lw.offsetHeight*.8}});
   var lh=$('h1',loc);if(!window.__noSplit)split(lh);lh.classList.remove('in');requestAnimationFrame(function(){requestAnimationFrame(function(){lh.classList.add('in')})});
   doc.title=title;if(window.__setEnqArea)window.__setEnqArea(a.n);
 }
