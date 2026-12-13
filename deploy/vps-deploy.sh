@@ -56,7 +56,8 @@ server {
     server_tokens off;
 
     location ~ /\. { return 404; }
-    location / { try_files $uri $uri/ =404; }
+    # Pages are re-checked on every visit, so updates show at once (304 when unchanged).
+    location / { try_files $uri $uri/ =404; add_header Cache-Control "no-cache"; }
     location /assets/ {
         expires 30d;
         add_header Cache-Control "public";
